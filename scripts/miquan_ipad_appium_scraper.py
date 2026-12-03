@@ -58,6 +58,10 @@ load_dotenv_file(Path.cwd() / ".env")
 DEFAULT_IPAD_OUTPUT = RATINGS_DIR / "miquan_ipad_reviews.csv"
 DEFAULT_IPAD_RATINGS_OUTPUT = RATINGS_DIR / "miquan_ipad_ratings.csv"
 DEFAULT_IPAD_DEBUG_DIR = LOGS_DIR / "debug_ipad"
+# Review runs write to their own folder so they never touch the ratings-only files.
+REVIEWS_DIR = DATA_DIR / "reviews"
+DEFAULT_REVIEW_RUN_OUTPUT = REVIEWS_DIR / "miquan_ipad_reviews.csv"
+DEFAULT_REVIEW_RUN_RATINGS_OUTPUT = REVIEWS_DIR / "miquan_ipad_review_ratings.csv"
 XML_BROKEN_DETAIL_QUERIES: set[str] = set()
 SEARCH_RECOMMENDATIONS: dict[str, list[str]] = {}
 RAW_SEARCH_RECOMMENDATIONS: dict[str, list[str]] = {}
@@ -1743,8 +1747,21 @@ def configure_base_for_ipad(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scrape Miquan ratings/reviews from the iPad UI.")
     parser.add_argument("--input", type=Path, default=DATA_DIR / "search_terms" / "search_terms.csv")
-    parser.add_argument("--output", type=Path, default=DEFAULT_IPAD_OUTPUT)
-    parser.add_argument("--ratings-output", type=Path, default=DEFAULT_IPAD_RATINGS_OUTPUT)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help=f"Reviews CSV. Default for reviews/both: {DEFAULT_REVIEW_RUN_OUTPUT.relative_to(PROJECT_DIR)}.",
+    )
+    parser.add_argument(
+        "--ratings-output",
+        type=Path,
+        default=None,
+        help=(
+            f"Ratings CSV. Default for ratings: {DEFAULT_IPAD_RATINGS_OUTPUT.relative_to(PROJECT_DIR)}; "
+            f"for reviews/both: {DEFAULT_REVIEW_RUN_RATINGS_OUTPUT.relative_to(PROJECT_DIR)}."
+        ),
+    )
     parser.add_argument(
         "--mode",
         choices=("ratings", "reviews", "both"),
@@ -1769,7 +1786,7 @@ def main() -> None:
     parser.add_argument(
         "--no-skip-iphone-ratings",
         action="store_true",
-        help="Do not skip queries already rated in miquan_ratings.csv.",
+        help="Do not skip queries already rated in miquan_ratings.csv (reviews/both never skip).",
     )
     parser.add_argument("--appium-url", default=os.environ.get("APPIUM_URL", base.APPIUM_URL))
     parser.add_argument("--device-name", default=os.environ.get("MIQUAN_IPAD_DEVICE_NAME", "iPad (2)"))
@@ -1789,9 +1806,15 @@ def main() -> None:
         help="Force Appium to rebuild/reinstall WebDriverAgent. Default is to reuse the existing WDA.",
     )
     args = parser.parse_args()
+    review_run = args.mode in {"reviews", "both"}
+    if args.output is None:
+        args.output = DEFAULT_REVIEW_RUN_OUTPUT if review_run else DEFAULT_IPAD_OUTPUT
+    if args.ratings_output is None:
+        args.ratings_output = DEFAULT_REVIEW_RUN_RATINGS_OUTPUT if review_run else DEFAULT_IPAD_RATINGS_OUTPUT
 
     configure_base_for_ipad(args)
-    if args.no_skip_iphone_ratings:
+    # The skip list only makes sense for the ratings pass: a review run needs every script.
+    if args.no_skip_iphone_ratings or review_run:
         base.read_queries = ORIGINAL_READ_QUERIES
     else:
         install_completed_query_filter([args.skip_ratings_from])

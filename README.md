@@ -60,7 +60,7 @@ python3 scripts/miquan_ipad_appium_scraper.py --mode reviews
 python3 scripts/miquan_ipad_appium_scraper.py --mode both
 ```
 
-The iPad scraper skips scripts that already have successful rows in:
+In ratings mode, the iPad scraper skips scripts that already have successful rows in:
 
 `data/ratings/miquan_ratings.csv`
 
@@ -75,6 +75,22 @@ To rerun items already present in the iPad output:
 ```bash
 python3 scripts/miquan_ipad_appium_scraper.py --rerun-existing
 ```
+
+## Corpus review run
+
+Build the search list for the corpus books (852 titles; the 830 with text come first):
+
+```bash
+python3 scripts/build_corpus_search_terms.py --larp-data ~/LARP_corpus_data
+```
+
+Then test on a few scripts and check the output before the full run:
+
+```bash
+python3 scripts/miquan_ipad_appium_scraper.py --mode reviews --input data/search_terms/corpus_search_terms.csv --limit 3
+```
+
+Review runs write to `data/reviews/` (`miquan_ipad_reviews.csv` and `miquan_ipad_review_ratings.csv`, the ratings seen on the same day), never to the ratings-only files in `data/ratings/`, and they do not use the iPhone skip list. Each review row has a `scraped_at` date. A stopped run can simply be started again: scripts with saved reviews, or with zero reviews on Miquan, are skipped, and the rest are searched again. `--rerun-existing` starts from scratch.
 
 ## Matching behavior
 

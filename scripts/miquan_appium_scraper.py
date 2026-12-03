@@ -14,6 +14,7 @@ import re
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, fields
+from datetime import date
 from pathlib import Path
 from typing import Iterable
 
@@ -95,6 +96,12 @@ RATING_BASE_FIELDS = [
     "metadata",
     "tags",
 ]
+# Ratings-only outputs that a reviews/both run must never overwrite.
+PROTECTED_RATINGS_FILES = {
+    "miquan_ratings.csv",
+    "miquan_ipad_ratings.csv",
+    "huxiaoli_ipad_ratings.csv",
+}
 SECTION_STOP_WORDS = {
     "本城可玩店铺",
     "正在组局",
@@ -145,6 +152,7 @@ class ReviewRow:
     metadata: str = ""
     tags: str = ""
     source_scroll: int = 0
+    scraped_at: str = ""
 
 
 def make_driver() -> webdriver.Remote:
@@ -1140,6 +1148,7 @@ def collect_reviews(
             if not row:
                 continue
             expand_review_text(driver, cell, row)
+            row.scraped_at = date.today().isoformat()
             key = (row.reviewer, row.review_date, row.review_text[:80])
             if key in seen:
                 continue
@@ -1164,6 +1173,47 @@ def read_existing_ratings(path: Path) -> list[ScriptSummary]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         return [rating_row_to_summary(row) for row in reader if row.get("query", "").strip()]
+
+
+def read_existing_reviews(path: Path) -> list[ReviewRow]:
+    if not path.exists():
+        return []
+    names = [field.name for field in fields(ReviewRow)]
+    rows = []
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        for raw in csv.DictReader(handle):
+            values = {name: raw.get(name, "") or "" for name in names}
+            values["source_scroll"] = int(values["source_scroll"] or 0)
+            rows.append(ReviewRow(**values))
+    return rows
+
+
+def resume_review_run(
+    ratings_output_path: Path, reviews_output_path: Path, queries: list[str]
+) -> tuple[list[ScriptSummary], list[ReviewRow], list[str]]:
+    """Reload a reviews/both run so a restart keeps earlier results.
+
+    A script counts as done if it has at least one saved review, or if its page
+    showed zero reviews. Other attempts (not found, title mismatch, crash before
+    any review) are dropped and searched again.
+    """
+    ratings = read_existing_ratings(ratings_output_path)
+    reviews = read_existing_reviews(reviews_output_path)
+    with_reviews = {row.query for row in reviews}
+    done = {
+        row.query
+        for row in ratings
+        if row.script_title and (row.query in with_reviews or numeric_count(row.review_count) == "0")
+    }
+    ratings = [row for row in ratings if row.query in done]
+    reviews = [row for row in reviews if row.query in done]
+    pending = [query for query in queries if query not in done]
+    if done:
+        print(
+            f"Resuming: {len(done)} scripts already done ({len(reviews)} reviews) in "
+            f"{reviews_output_path}; {len(pending)} of {len(queries)} queries left."
+        )
+    return ratings, reviews, pending
 
 
 def debug_failed_query_keys(debug_dir: Path | None) -> set[str]:
@@ -1287,10 +1337,20 @@ def scrape(
     debug_dir: Path | None,
     rerun_existing: bool,
 ) -> None:
+    if mode in {"reviews", "both"} and ratings_output_path.name in PROTECTED_RATINGS_FILES:
+        raise RuntimeError(
+            f"--ratings-output {ratings_output_path} is a ratings-only file; a {mode} run would "
+            "overwrite it. Use a separate file, e.g. data/reviews/miquan_ipad_review_ratings.csv."
+        )
     queries = read_queries(input_path)
     if limit is not None:
         queries = queries[:limit]
     all_ratings: list[ScriptSummary] = []
+    all_reviews: list[ReviewRow] = []
+    if mode in {"reviews", "both"} and not rerun_existing:
+        all_ratings, all_reviews, queries = resume_review_run(
+            ratings_output_path, reviews_output_path, queries
+        )
     if mode == "ratings" and not rerun_existing:
         all_ratings = read_existing_ratings(ratings_output_path)
         completed_queries = {row.query for row in all_ratings if row.query}
@@ -1312,11 +1372,12 @@ def scrape(
                     f"skipping {skipped_count} debugged queries."
                 )
     if not queries:
+        if mode in {"reviews", "both"}:
+            flush_rows(reviews_output_path, all_reviews, ReviewRow)
         flush_rows(ratings_output_path, all_ratings, ScriptSummary)
-        print(f"No pending rating queries. Ratings are saved in {ratings_output_path}")
+        print(f"No pending queries. Ratings are saved in {ratings_output_path}")
         return
     driver = make_driver()
-    all_reviews: list[ReviewRow] = []
     try:
         try:
             for query in queries:

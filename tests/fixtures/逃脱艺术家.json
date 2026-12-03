@@ -1,0 +1,621 @@
+{
+ "query": "逃脱艺术家",
+ "entries": [
+  {
+   "text": "逃脱艺术家2：叙弗涅密契",
+   "x": 118,
+   "y": 119,
+   "width": 297,
+   "height": 24,
+   "visible": true
+  },
+  {
+   "text": "高分口碑榜",
+   "x": 139,
+   "y": 152,
+   "width": 55,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "欧美 推理 设定 其他",
+   "x": 118,
+   "y": 177,
+   "width": 297,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "3男3女 10.0小时 进阶 2025.03发行",
+   "x": 118,
+   "y": 203,
+   "width": 202,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "想玩",
+   "x": 167,
+   "y": 240,
+   "width": 26,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "玩过",
+   "x": 279,
+   "y": 240,
+   "width": 26,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "谜圈评分",
+   "x": 46,
+   "y": 292,
+   "width": 48,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "维度评分",
+   "x": 158,
+   "y": 292,
+   "width": 44,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "8.8",
+   "x": 28,
+   "y": 318,
+   "width": 97,
+   "height": 43,
+   "visible": false
+  },
+  {
+   "text": "剧情",
+   "x": 158,
+   "y": 316,
+   "width": 22,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "7.9",
+   "x": 383,
+   "y": 316,
+   "width": 16,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "推理",
+   "x": 158,
+   "y": 340,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "8.6",
+   "x": 382,
+   "y": 340,
+   "width": 17,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "玩法",
+   "x": 158,
+   "y": 364,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "8.3",
+   "x": 382,
+   "y": 364,
+   "width": 17,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "39075人想玩",
+   "x": 26,
+   "y": 391,
+   "width": 66,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "24130人玩过",
+   "x": 106,
+   "y": 391,
+   "width": 64,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "3865人点评",
+   "x": 328,
+   "y": 391,
+   "width": 60,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "正版保护",
+   "x": 51,
+   "y": 437,
+   "width": 53,
+   "height": 18,
+   "visible": true
+  },
+  {
+   "text": "发行：山橘推理",
+   "x": 170,
+   "y": 437,
+   "width": 87,
+   "height": 18,
+   "visible": true
+  },
+  {
+   "text": "发行：为雨发行工作室",
+   "x": 328,
+   "y": 437,
+   "width": 123,
+   "height": 18,
+   "visible": true
+  },
+  {
+   "text": "剧情简介",
+   "x": 16,
+   "y": 485,
+   "width": 60,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "根据当前剧本推荐",
+   "x": 16,
+   "y": 762,
+   "width": 120,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "8.0分",
+   "x": 21,
+   "y": 899,
+   "width": 84,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "天启诡案",
+   "x": 16,
+   "y": 922,
+   "width": 91,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "8.4分",
+   "x": 121,
+   "y": 899,
+   "width": 85,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "U",
+   "x": 116,
+   "y": 922,
+   "width": 92,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "7.4分",
+   "x": 222,
+   "y": 899,
+   "width": 85,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "百物语：怪谈事件簿",
+   "x": 217,
+   "y": 922,
+   "width": 92,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "9.0分",
+   "x": 323,
+   "y": 899,
+   "width": 84,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "年轮",
+   "x": 318,
+   "y": 922,
+   "width": 91,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "8.1分",
+   "x": 424,
+   "y": 899,
+   "width": 84,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "旋转谋杀乐园",
+   "x": 419,
+   "y": 922,
+   "width": 91,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 98,
+   "y": 7510,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 98,
+   "y": 7723,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 98,
+   "y": 7936,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 8531,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4102,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4184,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4198,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4835,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4398,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 0,
+   "y": 0,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 0,
+   "y": 0,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 0,
+   "y": 0,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 0,
+   "y": 0,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "逃脱艺术家2：叙弗涅密契",
+   "x": 118,
+   "y": 119,
+   "width": 297,
+   "height": 24,
+   "visible": true
+  },
+  {
+   "text": "剧情简介",
+   "x": 16,
+   "y": 485,
+   "width": 60,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "适龄 18+",
+   "x": 366,
+   "y": 487,
+   "width": 48,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "7.9",
+   "x": 383,
+   "y": 316,
+   "width": 16,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "剧情",
+   "x": 158,
+   "y": 316,
+   "width": 22,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "推理",
+   "x": 158,
+   "y": 340,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "8.6",
+   "x": 382,
+   "y": 340,
+   "width": 17,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "玩法",
+   "x": 158,
+   "y": 364,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "8.3",
+   "x": 382,
+   "y": 364,
+   "width": 17,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "3865人点评",
+   "x": 328,
+   "y": 391,
+   "width": 60,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "39075人想玩",
+   "x": 26,
+   "y": 391,
+   "width": 66,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "24130人玩过",
+   "x": 106,
+   "y": 391,
+   "width": 64,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "谜圈评分",
+   "x": 46,
+   "y": 292,
+   "width": 48,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "8.8",
+   "x": 28,
+   "y": 318,
+   "width": 97,
+   "height": 43,
+   "visible": false
+  },
+  {
+   "text": "维度评分",
+   "x": 158,
+   "y": 292,
+   "width": 44,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "欧美 推理 设定 其他",
+   "x": 118,
+   "y": 177,
+   "width": 297,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "3男3女 10.0小时 进阶 2025.03发行",
+   "x": 118,
+   "y": 203,
+   "width": 202,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "剧本角色",
+   "x": 16,
+   "y": 590,
+   "width": 60,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 98,
+   "y": 7396,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 98,
+   "y": 7609,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 98,
+   "y": 7822,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 8417,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4544,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4626,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4640,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 5277,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 4840,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 0,
+   "y": 898,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 0,
+   "y": 898,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 0,
+   "y": 898,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "欧美 推理 设定 进阶",
+   "x": 75,
+   "y": 7146,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  }
+ ]
+}

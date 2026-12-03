@@ -62,26 +62,27 @@ DEFAULT_CAPS = {
 
 TEXT_TYPES = {"XCUIElementTypeStaticText", "XCUIElementTypeTextView"}
 SENTIMENTS = {"推荐", "一般", "不行"}
+# The 15 rating dimensions a player can choose from in the app's review form
+# ("请选择评价维度"), in the app's order, checked on 2026-12-03. A script page
+# shows three of them. Pages are read without this list (see
+# summary_dimension_pairs); it only names the output columns, and the
+# dimension_scores column keeps every dimension as shown, including any new one.
 DIMENSION_COLUMNS = [
     "剧情",
     "推理",
-    "悬疑",
-    "欢乐",
     "情感",
+    "欢乐",
     "机制",
-    "还原",
-    "沉浸",
-    "演绎",
-    "玩法",
-    "故事",
-    "难度",
-    "互动",
-    "立意",
     "阵营",
-    "本格",
-    "变格",
-    "恐怖",
-    "硬核",
+    "沉浸",
+    "立意",
+    "演绎",
+    "还原",
+    "治愈",
+    "惊悚",
+    "悬疑",
+    "体验",
+    "玩法",
 ]
 DIMENSION_LABELS = set(DIMENSION_COLUMNS)
 RATING_BASE_FIELDS = [
@@ -89,6 +90,7 @@ RATING_BASE_FIELDS = [
     "script_title",
     "overall_rating",
     *DIMENSION_COLUMNS,
+    "dimension_scores",
     "want_count",
     "played_count",
     "review_count",
@@ -678,8 +680,11 @@ def parse_summary_entries(entries: list[dict], query: str) -> ScriptSummary:
         and entry["x"] >= 80
         and looks_like_script_title(entry["text"])
     ]
-    if title_candidates:
-        summary.script_title = sorted(title_candidates, key=lambda entry: (entry["y"], entry["x"]))[0]["text"]
+    title_entry = sorted(title_candidates, key=lambda entry: (entry["y"], entry["x"]))[0] if title_candidates else None
+    if title_entry:
+        summary.script_title = title_entry["text"]
+    summary.tags = find_tag_line(entries, title_entry)
+    summary.metadata = find_info_line(entries, title_entry)
 
     for text in texts:
         if not summary.script_title and looks_like_script_title(text):
@@ -687,17 +692,13 @@ def parse_summary_entries(entries: list[dict], query: str) -> ScriptSummary:
         if is_rating_score(text) and not summary.overall_rating:
             # On the detail page this is usually 8.6 near the rating block.
             summary.overall_rating = text
-        if "男" in text and "女" in text and "小时" in text:
-            summary.metadata = text
-        if looks_like_tag_line(text) and not summary.tags:
-            summary.tags = text
         if text.startswith("发行："):
             summary.publishers = join_unique(summary.publishers, text)
-        if "人想玩" in text:
+        if "人想玩" in text and not summary.want_count:   # the first is the script's; recommended scripts follow
             summary.want_count = text
-        if "人玩过" in text:
+        if "人玩过" in text and not summary.played_count:   # the first is the script's; recommended scripts follow
             summary.played_count = text
-        if "人点评" in text:
+        if "人点评" in text and not summary.review_count:   # the first is the script's; recommended scripts follow
             summary.review_count = text
 
     summary_scope_end = next((i for i, entry in enumerate(entries) if entry["text"] == "剧情简介"), min(len(entries), 120))
@@ -709,7 +710,7 @@ def parse_summary_entries(entries: list[dict], query: str) -> ScriptSummary:
     ]
     if overall_candidates:
         summary.overall_rating = overall_candidates[0]
-    score_pairs = extract_score_pairs_from_entries(summary_entries)
+    score_pairs = summary_dimension_pairs(entries)
     summary.dimension_scores = format_score_pairs(score_pairs)
     summary.plot_score = score_for_label(score_pairs, "剧情")
     summary.restore_score = score_for_label(score_pairs, "还原") or score_for_label(score_pairs, "情感")
@@ -739,14 +740,83 @@ def looks_like_script_title(text: str) -> bool:
     return len(text) >= 2 and not re.fullmatch(r"\d+(?:\.\d+)?", text)
 
 
-def looks_like_tag_line(text: str) -> bool:
-    if any(marker in text for marker in ("人想玩", "人玩过", "人点评", "小时", "发行", "发布")):
-        return False
-    if re.fullmatch(r"\d+(?:\.\d+)?", text):
-        return False
-    known_tags = {"日式", "古风", "机制", "沉浸", "武侠", "情感", "推理", "硬核", "欢乐", "恐怖", "新手"}
-    parts = [part for part in re.split(r"\s+", text) if part]
-    return 2 <= len(parts) <= 8 and sum(1 for part in parts if part in known_tags) >= 2
+def is_label_word(text: str) -> bool:
+    """A short Chinese word such as 剧情 or 二次元, as used in tags and dimensions."""
+    return bool(re.fullmatch(r"[\u4e00-\u9fff]{1,5}", text))
+
+
+def find_tag_line(entries: list[dict], title_entry: dict | None) -> str:
+    """Return the type tags shown under the title, e.g. "古风 阵营 欢乐 都市".
+
+    The tags are the first line below the title, in the title's column, that
+    consists only of short Chinese words; a ranking badge ("TOP 2") and the
+    player/duration line are skipped. Reading by position matters: posts lower
+    on the page show a similar line ending in the difficulty ("古风 阵营 欢乐
+    新手"), sometimes for other scripts, and the old word-list rule picked
+    those up. Without the title's position no tags are returned.
+    """
+    if title_entry is None:
+        return ""
+    header_y = next((entry["y"] for entry in entries if entry["text"] == "谜圈评分"), None)
+    for entry in sorted(entries, key=lambda entry: entry["y"]):
+        if entry["y"] <= title_entry["y"] or abs(entry["x"] - title_entry["x"]) > 10:
+            continue
+        if header_y is not None and entry["y"] >= header_y:
+            break
+        parts = entry["text"].split()
+        if len(parts) >= 2 and all(is_label_word(part) for part in parts):
+            return entry["text"]
+    return ""
+
+
+def find_info_line(entries: list[dict], title_entry: dict | None) -> str:
+    """Return the line under the tags, e.g. "4男3女 4.0小时 新手 2020.04发行".
+
+    Read by position like the tags: review texts lower on the page can also
+    mention players and hours.
+    """
+    if title_entry is None:
+        return ""
+    header_y = next((entry["y"] for entry in entries if entry["text"] == "谜圈评分"), None)
+    for entry in sorted(entries, key=lambda entry: entry["y"]):
+        if entry["y"] <= title_entry["y"] or abs(entry["x"] - title_entry["x"]) > 10:
+            continue
+        if header_y is not None and entry["y"] >= header_y:
+            break
+        if "小时" in entry["text"] or "发行" in entry["text"]:
+            return entry["text"]
+    return ""
+
+
+def summary_dimension_pairs(entries: list[dict]) -> list[tuple[str, str]]:
+    """Read the dimension scores in the page's 维度评分 block, whatever their names.
+
+    Each row has the dimension name in the header's column and its score to
+    the right on the same row. The block ends at the want/played/review counts.
+    """
+    header = next((entry for entry in entries if entry["text"] == "维度评分"), None)
+    if header is None:
+        return []
+    stop_y = min(
+        (entry["y"] for entry in entries
+         if entry["y"] > header["y"] and any(m in entry["text"] for m in ("人想玩", "人玩过", "人点评", "剧情简介"))),
+        default=header["y"] + 150,
+    )
+    rows = [
+        entry for entry in entries
+        if header["y"] < entry["y"] < stop_y and abs(entry["x"] - header["x"]) <= 10 and is_label_word(entry["text"])
+    ]
+    pairs: list[tuple[str, str]] = []
+    for label in sorted(rows, key=lambda entry: entry["y"]):
+        scores = [
+            entry for entry in entries
+            if abs(entry["y"] - label["y"]) <= 8 and entry["x"] > label["x"] and is_rating_score(entry["text"])
+        ]
+        if scores and label["text"] not in {name for name, _ in pairs}:   # page sources repeat the header
+            pairs.append((label["text"], min(scores, key=lambda entry: entry["x"])["text"]))
+            if label["text"] not in DIMENSION_LABELS:
+                print(f"  New Miquan dimension {label['text']!r}: kept in dimension_scores only")
+    return pairs
 
 
 def next_score_after_label(texts: list[str], label: str) -> str:
@@ -1233,6 +1303,7 @@ def debug_failed_query_keys(debug_dir: Path | None) -> set[str]:
 
 
 def rating_row_to_summary(row: dict[str, str]) -> ScriptSummary:
+    # Files written before the label fix have no dimension_scores column, only one column per dimension.
     score_pairs = [
         (label, row.get(label, "").strip())
         for label in DIMENSION_COLUMNS
@@ -1245,7 +1316,7 @@ def rating_row_to_summary(row: dict[str, str]) -> ScriptSummary:
         plot_score=row.get("剧情", "").strip(),
         restore_score=(row.get("还原", "").strip() or row.get("情感", "").strip()),
         gameplay_score=(row.get("玩法", "").strip() or row.get("机制", "").strip()),
-        dimension_scores=format_score_pairs(score_pairs),
+        dimension_scores=row.get("dimension_scores", "").strip() or format_score_pairs(score_pairs),
         want_count=row.get("want_count", "").strip(),
         played_count=row.get("played_count", "").strip(),
         review_count=row.get("review_count", "").strip(),
@@ -1291,6 +1362,7 @@ def script_summary_dict(row: ScriptSummary) -> dict[str, str]:
         "query": row.query,
         "script_title": row.script_title,
         "overall_rating": row.overall_rating if is_rating_score(row.overall_rating) else "0",
+        "dimension_scores": row.dimension_scores,
         "want_count": numeric_count(row.want_count),
         "played_count": numeric_count(row.played_count),
         "review_count": numeric_count(row.review_count),

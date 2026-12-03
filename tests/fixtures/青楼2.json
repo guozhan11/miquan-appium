@@ -1,0 +1,637 @@
+{
+ "query": "青楼2",
+ "entries": [
+  {
+   "text": "青楼",
+   "x": 118,
+   "y": 119,
+   "width": 297,
+   "height": 24,
+   "visible": true
+  },
+  {
+   "text": "TOP 2",
+   "x": 124,
+   "y": 152,
+   "width": 34,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "阵营人气榜",
+   "x": 185,
+   "y": 152,
+   "width": 55,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "古风 阵营 欢乐 都市",
+   "x": 118,
+   "y": 177,
+   "width": 297,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "4男3女 4.0小时 新手 2020.04发行",
+   "x": 118,
+   "y": 203,
+   "width": 198,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "想玩",
+   "x": 167,
+   "y": 240,
+   "width": 26,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "玩过",
+   "x": 279,
+   "y": 240,
+   "width": 26,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "谜圈评分",
+   "x": 46,
+   "y": 292,
+   "width": 48,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "维度评分",
+   "x": 158,
+   "y": 292,
+   "width": 44,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "8.0",
+   "x": 28,
+   "y": 318,
+   "width": 97,
+   "height": 43,
+   "visible": false
+  },
+  {
+   "text": "剧情",
+   "x": 158,
+   "y": 316,
+   "width": 22,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "7.4",
+   "x": 383,
+   "y": 316,
+   "width": 16,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "欢乐",
+   "x": 158,
+   "y": 340,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "8.1",
+   "x": 384,
+   "y": 340,
+   "width": 15,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "阵营",
+   "x": 158,
+   "y": 364,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "7.5",
+   "x": 383,
+   "y": 364,
+   "width": 16,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "157060人想玩",
+   "x": 26,
+   "y": 391,
+   "width": 70,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "269022人玩过",
+   "x": 110,
+   "y": 391,
+   "width": 73,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "16168人点评",
+   "x": 326,
+   "y": 391,
+   "width": 62,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "发行：西昆仑发行工作室",
+   "x": 51,
+   "y": 437,
+   "width": 135,
+   "height": 18,
+   "visible": true
+  },
+  {
+   "text": "作者：岁阳",
+   "x": 257,
+   "y": 437,
+   "width": 63,
+   "height": 18,
+   "visible": true
+  },
+  {
+   "text": "剧情简介",
+   "x": 16,
+   "y": 485,
+   "width": 60,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "根据当前剧本推荐",
+   "x": 16,
+   "y": 762,
+   "width": 120,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "7.0分",
+   "x": 21,
+   "y": 899,
+   "width": 84,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "科举",
+   "x": 16,
+   "y": 922,
+   "width": 91,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "7.3分",
+   "x": 121,
+   "y": 899,
+   "width": 85,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "极目不见故土",
+   "x": 116,
+   "y": 922,
+   "width": 92,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "5.8w人想玩",
+   "x": 222,
+   "y": 899,
+   "width": 85,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "上钟儿",
+   "x": 217,
+   "y": 922,
+   "width": 92,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "7.3分",
+   "x": 323,
+   "y": 899,
+   "width": 84,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "龙宴",
+   "x": 318,
+   "y": 922,
+   "width": 91,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "7.7分",
+   "x": 424,
+   "y": 899,
+   "width": 84,
+   "height": 14,
+   "visible": false
+  },
+  {
+   "text": "重庆大厦",
+   "x": 419,
+   "y": 922,
+   "width": 91,
+   "height": 19,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 4652,
+   "width": 316,
+   "height": 18,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 4865,
+   "width": 316,
+   "height": 18,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 5078,
+   "width": 316,
+   "height": 18,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 6890,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 5640,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 6250,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 7020,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 7535,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 4536,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 5304,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 4593,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 4810,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 0,
+   "y": 0,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 0,
+   "y": 0,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "青楼",
+   "x": 118,
+   "y": 119,
+   "width": 297,
+   "height": 24,
+   "visible": true
+  },
+  {
+   "text": "剧情简介",
+   "x": 16,
+   "y": 485,
+   "width": 60,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "适龄 18+",
+   "x": 366,
+   "y": 487,
+   "width": 48,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "7.4",
+   "x": 383,
+   "y": 316,
+   "width": 16,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "剧情",
+   "x": 158,
+   "y": 316,
+   "width": 22,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "欢乐",
+   "x": 158,
+   "y": 340,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "8.1",
+   "x": 384,
+   "y": 340,
+   "width": 15,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "阵营",
+   "x": 158,
+   "y": 364,
+   "width": 22,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "7.5",
+   "x": 383,
+   "y": 364,
+   "width": 16,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "16168人点评",
+   "x": 326,
+   "y": 391,
+   "width": 62,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "157060人想玩",
+   "x": 26,
+   "y": 391,
+   "width": 70,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "269022人玩过",
+   "x": 110,
+   "y": 391,
+   "width": 73,
+   "height": 16,
+   "visible": true
+  },
+  {
+   "text": "谜圈评分",
+   "x": 46,
+   "y": 292,
+   "width": 48,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "8.0",
+   "x": 28,
+   "y": 318,
+   "width": 97,
+   "height": 43,
+   "visible": false
+  },
+  {
+   "text": "维度评分",
+   "x": 158,
+   "y": 292,
+   "width": 44,
+   "height": 17,
+   "visible": true
+  },
+  {
+   "text": "古风 阵营 欢乐 都市",
+   "x": 118,
+   "y": 177,
+   "width": 297,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "4男3女 4.0小时 新手 2020.04发行",
+   "x": 118,
+   "y": 203,
+   "width": 198,
+   "height": 19,
+   "visible": true
+  },
+  {
+   "text": "剧本角色",
+   "x": 16,
+   "y": 590,
+   "width": 60,
+   "height": 21,
+   "visible": true
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 5044,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 5257,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 5470,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 98,
+   "y": 6776,
+   "width": 316,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 6031,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 6642,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 7411,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 7926,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 5077,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 5431,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 5134,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 5351,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 0,
+   "y": 898,
+   "width": 99,
+   "height": 16,
+   "visible": false
+  },
+  {
+   "text": "古风 阵营 欢乐 新手",
+   "x": 75,
+   "y": 6457,
+   "width": 99,
+   "height": 17,
+   "visible": false
+  }
+ ]
+}

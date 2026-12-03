@@ -669,15 +669,24 @@ def read_rating_summary(driver: webdriver.Remote, query: str) -> ScriptSummary:
     return parse_summary(get_page_source(driver), query=query)
 
 
-def read_settled_summary(read_once, pause=time.sleep, interval: float = 1.0, max_reads: int = 6) -> ScriptSummary:
-    """Read a script page until its header reads the same twice in a row.
+def header_is_complete(s: ScriptSummary) -> bool:
+    """Whether every header block a loaded script page shows has been read."""
+    dimensions = [pair for pair in s.dimension_scores.split("; ") if pair]
+    return bool(s.script_title and s.overall_rating and s.metadata and len(dimensions) == 3
+                and s.want_count and s.played_count and s.review_count)
 
-    Right after a script page opens, the app can show other dimensions than the
-    ones it shows once the page has loaded (seen on 涂川 and 黑星之陨 in
-    December 2026), so a single read can catch the page half loaded.
+
+def read_settled_summary(read_once, pause=time.sleep, interval: float = 1.0, max_reads: int = 8) -> ScriptSummary:
+    """Read a script page until its header is complete and reads the same twice in a row.
+
+    While a script page is loading, some blocks are still blank, and the
+    dimensions shown can differ from the ones shown once it has loaded (seen on
+    涂川 and 黑星之陨 in December 2026), so a single read can catch the page half
+    loaded. Pages without ratings never look complete; they cost max_reads reads.
     """
     def header(s: ScriptSummary) -> tuple[str, ...]:
-        return (s.script_title, s.overall_rating, s.dimension_scores, s.tags, s.metadata)
+        return (s.script_title, s.overall_rating, s.dimension_scores, s.tags, s.metadata,
+                s.publishers, s.want_count, s.played_count, s.review_count)
 
     summary = read_once()
     for _ in range(max_reads - 1):
@@ -685,11 +694,12 @@ def read_settled_summary(read_once, pause=time.sleep, interval: float = 1.0, max
             return summary
         pause(interval)
         again = read_once()
-        if header(again) == header(summary):
+        if header_is_complete(again) and header(again) == header(summary):
             return again
         summary = again
     if summary.script_title:
-        print(f"  {summary.query}: page header still changing after {max_reads} reads; keeping the last one")
+        state = "complete but still changing" if header_is_complete(summary) else "not complete"
+        print(f"  {summary.query}: page header {state} after {max_reads} reads; keeping the last one")
     return summary
 
 

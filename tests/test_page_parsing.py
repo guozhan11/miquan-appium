@@ -84,30 +84,51 @@ class Traps(unittest.TestCase):
 
 
 class HalfLoadedPage(unittest.TestCase):
-    """The page is read again until its header reads the same twice in a row."""
+    """A page is read again until its header is complete and reads the same twice in a row."""
 
-    def reads(self, *dimension_lists, title="涂川"):
-        pages = iter([base.ScriptSummary(query="涂川", script_title=title, dimension_scores=d) for d in dimension_lists])
+    EARLY = "情感:7.3; 沉浸:7.3; 演绎:7.3"
+    LOADED = "剧情:7.2; 情感:7.3; 推理:6.3"
+
+    def page(self, dimensions, **blank):
+        fields = dict(query="涂川", script_title="涂川", overall_rating="7.3", dimension_scores=dimensions,
+                      metadata="4男3女 4.5小时 进阶 2021.02发行", want_count="72830人想玩",
+                      played_count="155589人玩过", review_count="4149人点评")
+        return base.ScriptSummary(**{**fields, **blank})
+
+    def reads(self, *pages, max_reads=4):
+        pages = iter(pages)
         pauses = []
-        summary = base.read_settled_summary(lambda: next(pages), pause=pauses.append, max_reads=4)
+        summary = base.read_settled_summary(lambda: next(pages), pause=pauses.append, max_reads=max_reads)
         return summary, len(pauses)
 
+    def test_saved_pages_are_complete(self):
+        for query in EXPECTED:
+            with self.subTest(page=query):
+                self.assertTrue(base.header_is_complete(base.parse_summary_entries(load(query), query)))
+
+    def test_page_with_a_blank_block_is_not_complete(self):
+        entries = [e for e in load("青楼2") if "人点评" not in e["text"]]
+        self.assertFalse(base.header_is_complete(base.parse_summary_entries(entries, "青楼2")))
+
     def test_waits_for_the_loaded_dimensions(self):
-        early = "情感:7.3; 沉浸:7.3; 演绎:7.3"
-        loaded = "剧情:7.2; 情感:7.3; 推理:6.3"
-        summary, pauses = self.reads(early, loaded, loaded)
-        self.assertEqual((summary.dimension_scores, pauses), (loaded, 2))
+        summary, pauses = self.reads(self.page(self.EARLY), self.page(self.LOADED), self.page(self.LOADED))
+        self.assertEqual((summary.dimension_scores, pauses), (self.LOADED, 2))
+
+    def test_same_but_incomplete_twice_is_not_enough(self):
+        half = self.page(self.EARLY, review_count="")
+        summary, _ = self.reads(half, half, self.page(self.LOADED), self.page(self.LOADED))
+        self.assertEqual(summary.dimension_scores, self.LOADED)
 
     def test_settled_page_costs_one_extra_read(self):
-        loaded = "剧情:7.2; 情感:7.3; 推理:6.3"
-        self.assertEqual(self.reads(loaded, loaded)[1], 1)
+        self.assertEqual(self.reads(self.page(self.LOADED), self.page(self.LOADED))[1], 1)
 
     def test_gives_up_and_keeps_the_last_read(self):
-        summary, pauses = self.reads("a:1", "b:1", "c:1", "d:1")
-        self.assertEqual((summary.dimension_scores, pauses), ("d:1", 3))
+        pages = [self.page(self.LOADED, overall_rating=str(i)) for i in range(4)]
+        summary, pauses = self.reads(*pages)
+        self.assertEqual((summary.overall_rating, pauses), ("3", 3))
 
     def test_no_title_is_not_read_again(self):
-        self.assertEqual(self.reads("", title="")[1], 0)
+        self.assertEqual(self.reads(self.page("", script_title=""))[1], 0)
 
 
 class OutputFiles(unittest.TestCase):

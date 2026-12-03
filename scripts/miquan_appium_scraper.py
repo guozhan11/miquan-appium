@@ -669,6 +669,30 @@ def read_rating_summary(driver: webdriver.Remote, query: str) -> ScriptSummary:
     return parse_summary(get_page_source(driver), query=query)
 
 
+def read_settled_summary(read_once, pause=time.sleep, interval: float = 1.0, max_reads: int = 6) -> ScriptSummary:
+    """Read a script page until its header reads the same twice in a row.
+
+    Right after a script page opens, the app can show other dimensions than the
+    ones it shows once the page has loaded (seen on 涂川 and 黑星之陨 in
+    December 2026), so a single read can catch the page half loaded.
+    """
+    def header(s: ScriptSummary) -> tuple[str, ...]:
+        return (s.script_title, s.overall_rating, s.dimension_scores, s.tags, s.metadata)
+
+    summary = read_once()
+    for _ in range(max_reads - 1):
+        if not summary.script_title:
+            return summary
+        pause(interval)
+        again = read_once()
+        if header(again) == header(summary):
+            return again
+        summary = again
+    if summary.script_title:
+        print(f"  {summary.query}: page header still changing after {max_reads} reads; keeping the last one")
+    return summary
+
+
 def parse_summary_entries(entries: list[dict], query: str) -> ScriptSummary:
     texts = [entry["text"] for entry in entries]
     summary = ScriptSummary(query=query)
@@ -1463,7 +1487,7 @@ def scrape(
                             flush_rows(reviews_output_path, all_reviews, ReviewRow)
                         flush_rows(ratings_output_path, all_ratings, ScriptSummary)
                         continue
-                    summary = read_rating_summary(driver, query=query)
+                    summary = read_settled_summary(lambda: read_rating_summary(driver, query=query))
                     if not is_exact_title_match(summary.script_title, query):
                         print(
                             f"  skipped {query}: opened {summary.script_title or 'unknown title'}, "

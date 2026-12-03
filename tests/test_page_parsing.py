@@ -83,6 +83,33 @@ class Traps(unittest.TestCase):
         self.assertEqual(read("青楼2", load("青楼2") + [review])["metadata"], "4男3女 4.0小时 新手 2020.04发行")
 
 
+class HalfLoadedPage(unittest.TestCase):
+    """The page is read again until its header reads the same twice in a row."""
+
+    def reads(self, *dimension_lists, title="涂川"):
+        pages = iter([base.ScriptSummary(query="涂川", script_title=title, dimension_scores=d) for d in dimension_lists])
+        pauses = []
+        summary = base.read_settled_summary(lambda: next(pages), pause=pauses.append, max_reads=4)
+        return summary, len(pauses)
+
+    def test_waits_for_the_loaded_dimensions(self):
+        early = "情感:7.3; 沉浸:7.3; 演绎:7.3"
+        loaded = "剧情:7.2; 情感:7.3; 推理:6.3"
+        summary, pauses = self.reads(early, loaded, loaded)
+        self.assertEqual((summary.dimension_scores, pauses), (loaded, 2))
+
+    def test_settled_page_costs_one_extra_read(self):
+        loaded = "剧情:7.2; 情感:7.3; 推理:6.3"
+        self.assertEqual(self.reads(loaded, loaded)[1], 1)
+
+    def test_gives_up_and_keeps_the_last_read(self):
+        summary, pauses = self.reads("a:1", "b:1", "c:1", "d:1")
+        self.assertEqual((summary.dimension_scores, pauses), ("d:1", 3))
+
+    def test_no_title_is_not_read_again(self):
+        self.assertEqual(self.reads("", title="")[1], 0)
+
+
 class OutputFiles(unittest.TestCase):
     def test_round_trip(self):
         row = read("厄鸦之轮")

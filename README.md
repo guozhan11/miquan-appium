@@ -96,6 +96,8 @@ Review runs write to `data/reviews/` (`miquan_ipad_reviews.csv` and `miquan_ipad
 
 The page header is read by position: the type tags and the player/duration line are the lines under the title, the dimension scores are the rows of the 维度评分 block, and the want/played/review counts are the first ones on the page. Each output row keeps all three dimensions as shown in `dimension_scores`, plus one column for each of the 15 dimensions players can choose from in the app.
 
+Right after a script page opens, the app can show other dimensions than it shows once the page has loaded. The scraper therefore reads the page again, one second apart, until the header (title, rating, dimensions, tags, player/duration line) reads the same twice in a row, up to six reads; this adds about two seconds per script.
+
 The rating files in `data/ratings/` were written before this was fixed (December 2026, tag `before-label-fix`). In them, dimensions outside an old 19-word list (治愈, 惊悚, 体验) are missing, tags are often missing or taken from a post card lower on the page, and some player/duration lines and want counts come from reviews or recommended scripts.
 
 Check page reading without a device:

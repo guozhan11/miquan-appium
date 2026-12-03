@@ -92,6 +92,20 @@ python3 scripts/miquan_ipad_appium_scraper.py --mode reviews --input data/search
 
 Review runs write to `data/reviews/` (`miquan_ipad_reviews.csv` and `miquan_ipad_review_ratings.csv`, the ratings seen on the same day), never to the ratings-only files in `data/ratings/`, and they do not use the iPhone skip list. Each review row has a `scraped_at` date. A stopped run can simply be started again: scripts with saved reviews, or with zero reviews on Miquan, are skipped, and the rest are searched again. `--rerun-existing` starts from scratch.
 
+## How a script page is read
+
+The page header is read by position: the type tags and the player/duration line are the lines under the title, the dimension scores are the rows of the 维度评分 block, and the want/played/review counts are the first ones on the page. Each output row keeps all three dimensions as shown in `dimension_scores`, plus one column for each of the 15 dimensions players can choose from in the app.
+
+The rating files in `data/ratings/` were written before this was fixed (December 2026, tag `before-label-fix`). In them, dimensions outside an old 19-word list (治愈, 惊悚, 体验) are missing, tags are often missing or taken from a post card lower on the page, and some player/duration lines and want counts come from reviews or recommended scripts.
+
+Check page reading without a device:
+
+```bash
+python3 -m unittest discover tests
+```
+
+`tests/fixtures/` holds the header of seven saved script pages (no reviews or user names); `tests/make_page_fixtures.py` rebuilds them from `logs/debug/`.
+
 ## Matching behavior
 
 The iPad scraper uses relaxed title matching for common `谜圈` differences:

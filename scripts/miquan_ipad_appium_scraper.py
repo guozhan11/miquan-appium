@@ -385,7 +385,80 @@ def compatible_recommendations(driver: webdriver.Remote, query: str) -> list[str
     return [text for text in suggestions if is_exact_title_match(text, query)]
 
 
+# Where the app's window sits on the iPad screen, in screen points: (x, y, width, height).
+# An iPhone-only app on an iPad reports its own small window size (e.g. 375x667), but
+# coordinate taps land in screen points, so they must be moved and scaled. None = no change.
+APP_FRAME: tuple[float, float, float, float] | None = None
+POINT_KEYS = {
+    "mobile: tap": (("x", "y"),),
+    "mobile: doubleTap": (("x", "y"),),
+    "mobile: touchAndHold": (("x", "y"),),
+    "mobile: dragFromToForDuration": (("fromX", "fromY"), ("toX", "toY")),
+}
+
+
+def parse_app_frame(text: str | None) -> tuple[float, float, float, float] | None:
+    if not text:
+        return None
+    parts = [float(part) for part in text.split(",")]
+    if len(parts) != 4 or parts[2] <= 0 or parts[3] <= 0:
+        raise ValueError("--app-frame needs x,y,width,height in screen points, e.g. 117,22,600,1067")
+    return parts[0], parts[1], parts[2], parts[3]
+
+
+def to_screen_point(x: float, y: float, app_size: dict, frame: tuple[float, float, float, float]) -> tuple[int, int]:
+    """Map a point in the app's own coordinates to iPad screen points."""
+    fx, fy, fw, fh = frame
+    return (
+        int(round(fx + x * fw / app_size["width"])),
+        int(round(fy + y * fh / app_size["height"])),
+    )
+
+
+def map_coordinate_gestures(driver: webdriver.Remote, frame: tuple[float, float, float, float]) -> None:
+    """Make coordinate taps and drags on this driver land where the app shows them."""
+    app_size = driver.get_window_size()
+    original = driver.execute_script
+
+    def execute_script(script, *args):
+        keys = POINT_KEYS.get(script)
+        if keys and args and isinstance(args[0], dict) and "elementId" not in args[0]:
+            params = dict(args[0])
+            for x_key, y_key in keys:
+                if x_key in params and y_key in params:
+                    params[x_key], params[y_key] = to_screen_point(
+                        params[x_key], params[y_key], app_size, frame
+                    )
+            args = (params, *args[1:])
+        return original(script, *args)
+
+    driver.execute_script = execute_script
+    print(
+        f"Mapping coordinate taps from the app's {app_size['width']}x{app_size['height']} window "
+        f"to screen frame {frame}."
+    )
+
+
+# How deep WebDriverAgent reads the element tree. The XCUITest driver ignores this as a
+# capability, so it is set as a session setting once the session exists. None = no change.
+SNAPSHOT_MAX_DEPTH: int | None = None
+DEFAULT_SNAPSHOT_MAX_DEPTH = 50  # WebDriverAgent's own default
+
+
 def make_driver() -> webdriver.Remote:
+    driver = open_driver()
+    if SNAPSHOT_MAX_DEPTH:
+        driver.update_settings({"snapshotMaxDepth": DEFAULT_SNAPSHOT_MAX_DEPTH})
+        print(
+            f"Reading script pages to depth {SNAPSHOT_MAX_DEPTH}, "
+            f"other pages to depth {DEFAULT_SNAPSHOT_MAX_DEPTH}."
+        )
+    if APP_FRAME is not None:
+        map_coordinate_gestures(driver, APP_FRAME)
+    return driver
+
+
+def open_driver() -> webdriver.Remote:
     options = XCUITestOptions()
     for key, value in clean_caps(base.DEFAULT_CAPS).items():
         options.set_capability(key, value)
@@ -822,6 +895,26 @@ def relaunch_app(driver: webdriver.Remote) -> bool:
             return False
     time.sleep(3.0)
     return True
+
+
+def restart_app_every(go, every: int):
+    """Wrap the per-query go_to_search so 谜圈 is restarted before the first query of a run
+    and then before every `every`-th one.
+
+    On an iPad Air 3 (3 GB) the app grows past 1.2 GB after a few dozen script pages; iOS then
+    kills testmanagerd and remoted to free memory, which drops WebDriverAgent's connection.
+    """
+    searches = 0
+
+    def go_to_search_with_restarts(driver):
+        nonlocal searches
+        if searches % every == 0:
+            print(f"  restarting 谜圈 ({searches} searches so far) to free its memory")
+            relaunch_app(driver)
+        searches += 1
+        return go(driver)
+
+    return go_to_search_with_restarts
 
 
 def active_search_field(driver: webdriver.Remote):
@@ -1589,13 +1682,22 @@ def open_first_script_result(driver: webdriver.Remote, query: str, debug_dir: Pa
     return False
 
 
+def set_page_depth(driver: webdriver.Remote, shallow: bool) -> None:
+    """Read only the top of the element tree on script pages, the full tree elsewhere."""
+    if SNAPSHOT_MAX_DEPTH:
+        depth = SNAPSHOT_MAX_DEPTH if shallow else DEFAULT_SNAPSHOT_MAX_DEPTH
+        driver.update_settings({"snapshotMaxDepth": depth})
+
+
 def read_rating_summary(driver: webdriver.Remote, query: str) -> base.ScriptSummary:
+    set_page_depth(driver, shallow=True)
     try:
         source = base.get_page_source(driver)
     except WebDriverException as exc:
         print(f"  could not read rating page for {query}: {str(exc).splitlines()[0]}")
         XML_BROKEN_DETAIL_QUERIES.add(query)
         entries = detail_rating_region_entries(driver)
+        set_page_depth(driver, shallow=False)
         if entries:
             summary = parse_summary_entries(entries, query)
             if base.is_exact_title_match(summary.script_title, query):
@@ -1606,9 +1708,26 @@ def read_rating_summary(driver: webdriver.Remote, query: str) -> base.ScriptSumm
         except (RuntimeError, WebDriverException):
             pass
         return base.ScriptSummary(query=query)
+    set_page_depth(driver, shallow=False)
     if has_search_field(driver) or not source_looks_like_detail(source):
         return base.ScriptSummary(query=query)
+    save_detail_screenshot(driver, query)
     return base.parse_summary(source, query=query)
+
+
+# Where a screenshot of each script page goes, to check the recorded header by eye. None = off.
+DETAIL_SCREENSHOT_DIR: Path | None = None
+RESTART_APP_EVERY = 0
+
+
+def save_detail_screenshot(driver: webdriver.Remote, query: str) -> None:
+    if DETAIL_SCREENSHOT_DIR is None:
+        return
+    DETAIL_SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        driver.save_screenshot(str(DETAIL_SCREENSHOT_DIR / f"{base.safe_name(query)}.png"))
+    except WebDriverException as exc:
+        print(f"  could not save a screenshot of {query}: {str(exc).splitlines()[0]}")
 
 
 def return_to_search_results(driver: webdriver.Remote, debug_dir: Path | None, query: str) -> bool:
@@ -1722,7 +1841,13 @@ def configure_base_for_ipad(args: argparse.Namespace) -> None:
         caps["appium:updatedWDABundleId"] = args.wda_bundle_id
     if args.use_new_wda:
         caps["appium:useNewWDA"] = True
+    global SNAPSHOT_MAX_DEPTH, DETAIL_SCREENSHOT_DIR, RESTART_APP_EVERY
+    SNAPSHOT_MAX_DEPTH = args.snapshot_max_depth
+    RESTART_APP_EVERY = args.restart_app_every
+    DETAIL_SCREENSHOT_DIR = args.detail_screenshots
 
+    global APP_FRAME
+    APP_FRAME = parse_app_frame(args.app_frame)
     base.APPIUM_URL = args.appium_url
     base.DEFAULT_CAPS = caps
     base.make_driver = make_driver
@@ -1731,7 +1856,7 @@ def configure_base_for_ipad(args: argparse.Namespace) -> None:
     base.dump_debug_snapshot = dump_debug_snapshot
     base.relaunch_app = relaunch_app
     base.has_search_field = has_search_field
-    base.go_to_search = go_to_search
+    base.go_to_search = restart_app_every(go_to_search, RESTART_APP_EVERY) if RESTART_APP_EVERY else go_to_search
     base.submit_search = submit_search
     base.tap_search_tab = tap_search_tab
     base.get_search_section_bounds = get_search_section_bounds
@@ -1799,6 +1924,35 @@ def main() -> None:
     parser.add_argument(
         "--wda-bundle-id",
         default=os.environ.get("MIQUAN_IPAD_WDA_BUNDLE_ID", "com.guozhan.WebDriverAgentRunner"),
+    )
+    parser.add_argument(
+        "--snapshot-max-depth",
+        type=int,
+        default=int(os.environ.get("MIQUAN_IPAD_SNAPSHOT_MAX_DEPTH", "0")) or None,
+        help=(
+            "How deep to read script pages; other pages keep depth 50. A slow iPad that cannot "
+            "read script pages may need 13, the least depth that still holds the page header."
+        ),
+    )
+    parser.add_argument(
+        "--restart-app-every",
+        type=int,
+        default=int(os.environ.get("MIQUAN_IPAD_RESTART_APP_EVERY", "0")),
+        help="Restart 谜圈 before every Nth search to keep its memory down (0: never).",
+    )
+    parser.add_argument(
+        "--detail-screenshots",
+        type=Path,
+        default=None,
+        help="Save a screenshot of each script page in this folder, to check the recorded values.",
+    )
+    parser.add_argument(
+        "--app-frame",
+        default=os.environ.get("MIQUAN_IPAD_APP_FRAME"),
+        help=(
+            "x,y,width,height of the app window on the iPad screen, in screen points. Needed when "
+            "谜圈 runs in an iPhone-size window and coordinate taps miss (e.g. 117,22,600,1067)."
+        ),
     )
     parser.add_argument(
         "--use-new-wda",

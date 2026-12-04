@@ -735,12 +735,21 @@ def parse_summary_entries(entries: list[dict], query: str) -> ScriptSummary:
         if "人点评" in text and not summary.review_count:   # the first is the script's; recommended scripts follow
             summary.review_count = text
 
-    summary_scope_end = next((i for i, entry in enumerate(entries) if entry["text"] == "剧情简介"), min(len(entries), 120))
-    summary_entries = entries[: summary_scope_end + 1]
+    # The header ends at 剧情简介. Cut by position, not by order: a shallow read of the
+    # element tree (a slow iPad) can list 剧情简介 before the overall score.
+    intro_ys = [entry["y"] for entry in entries if entry["text"] == "剧情简介" and entry["y"] > 260]
+    if intro_ys:
+        summary_entries = [entry for entry in entries if entry["y"] < min(intro_ys)]
+    else:
+        summary_entries = entries[:120]
+    # The overall score sits just under the 谜圈评分 label, whose height depends on the
+    # lines above it (a ranking badge under the title pushes it down).
+    label_y = next((entry["y"] for entry in summary_entries if entry["text"] == "谜圈评分"), None)
+    low, high = (label_y + 1, label_y + 60) if label_y is not None else (260, 350)
     overall_candidates = [
         entry["text"]
         for entry in summary_entries
-        if is_rating_score(entry["text"]) and entry["x"] <= 140 and 260 <= entry["y"] <= 350
+        if is_rating_score(entry["text"]) and entry["x"] <= 140 and low <= entry["y"] <= high
     ]
     if overall_candidates:
         summary.overall_rating = overall_candidates[0]

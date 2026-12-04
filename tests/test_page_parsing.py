@@ -82,6 +82,25 @@ class Traps(unittest.TestCase):
         review = {"text": "4男3女 推荐反串 打了5小时", "x": 12, "y": 2227, "width": 406, "height": 152, "visible": False}
         self.assertEqual(read("青楼2", load("青楼2") + [review])["metadata"], "4男3女 4.0小时 新手 2020.04发行")
 
+    def test_synopsis_heading_listed_before_the_score(self):
+        # A shallow read (snapshotMaxDepth 13 on an iPad Air 3) lists 剧情简介 second;
+        # the overall score must still come from its place on the page, not the 剧情 score.
+        entries = load("厄鸦之轮")
+        intro = [e for e in entries if e["text"] == "剧情简介"]
+        overall = [e for e in entries if e["text"] == "7.9" and e["x"] <= 140]
+        rest = [e for e in entries[1:] if e not in intro and e not in overall]
+        reordered = entries[:1] + intro + rest + overall
+        self.assertEqual(read("厄鸦之轮", reordered)["overall_rating"], "7.9")
+
+    def test_score_block_higher_up(self):
+        # Without a ranking badge or tag line the rating block sits higher (seen on 梵高先生,
+        # with 谜圈评分 above y 240); the score is found under its label, not at a fixed height.
+        entries = [e for e in load("厄鸦之轮") if e["text"] != "欧美 还原 惊悚 都市"]
+        raised = [dict(e, y=e["y"] - 40) if 200 <= e["y"] <= 400 else e for e in entries]
+        overall = [e for e in raised if e["text"] == "7.9" and e["x"] <= 140]
+        rest = [e for e in raised if e not in overall]
+        self.assertEqual(read("厄鸦之轮", rest + overall)["overall_rating"], "7.9")
+
 
 class HalfLoadedPage(unittest.TestCase):
     """A page is read again until its header is complete and reads the same twice in a row."""
